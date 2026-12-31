@@ -1,0 +1,12 @@
+import { makeSquad } from '../js/core/players.js'; import { newTac, autoPick, bestForm } from '../js/core/tactics.js'; import { Match, quick } from '../js/core/engine.js';
+const mk = (r, n, o = {}) => { const p = makeSquad(r, 'fr'); const t = Object.assign(newTac(o.form || bestForm(p)), o.t || {}); autoPick(t, p); return { id: n, n, code: n, players: p, tac: t }; };
+function batch(ra, rb, N, oa = {}, ob = {}, opt = {}) { const A = { g: 0, ga: 0, w: 0, d: 0, l: 0, sh: 0, sot: 0, xg: 0, co: 0, fo: 0, y: 0, r: 0, of: 0, act: 0, dur: 0, pos: 0, pa: 0, pk: 0, inj: 0, con: 0, pen: 0, rt: 0, hi: 0 };
+  for (let i = 0; i < N; i++) { const m = new Match({ home: mk(ra, 'A', oa), away: mk(rb, 'B', ob), neutral: true, ...opt }); for (const a of m.play()) { A.act++; A.dur += a.dur || 0; if (a.ph === 'pen') A.pen++; } const [x, y] = m.score; A.g += x; A.ga += y; x > y ? A.w++ : x === y ? A.d++ : A.l++; const s = m.T[0].st; for (const k of ['sh', 'sot', 'xg', 'co', 'fo', 'y', 'r', 'of', 'pa', 'pk']) A[k] += s[k]; A.pos += m.possPct(); A.inj += m.events.filter(e => e.k === 'inj').length; A.con += m.T[0].used.slice(1, 11).reduce((q, r) => q + r.con, 0) / 10; A.rt += m.T[0].used.reduce((q, r) => q + r.rt, 0) / m.T[0].used.length; A.hi += m.mvp().r.rt; }
+  return Object.entries(A).map(([k, v]) => k + ' ' + (v / N).toFixed(2)).join('  '); }
+const N = +process.argv[2] || 300, part = process.argv[3] || 'all';
+if (part !== 'tac') {
+console.log('70-70', batch(70, 70, N)); console.log('75-70', batch(75, 70, N)); console.log('80-70', batch(80, 70, N)); console.log('88-68', batch(88, 68, N)); }
+if (part !== 'niv')
+for (const [k, t] of Object.entries({ off: { ment: 4 }, def: { ment: 0 }, press: { press: 2 }, bas: { press: 0, line: 0 }, court: { pass: 0, tempo: 0 }, long: { pass: 2, tempo: 2 }, contre: { counter: true, ment: 1 }, dur: { tackle: 2 }, haut: { line: 2, trap: true } })) console.log(k, batch(72, 72, N, { t }));
+let q = { w: 0, d: 0, g: 0, ga: 0 }; for (let i = 0; i < 5000; i++) { const r = quick(80, 70, { neutral: true }); q.g += r.s[0] / 5000; q.ga += r.s[1] / 5000; r.w === 0 ? q.w += 1 / 5000 : r.w < 0 ? q.d += 1 / 5000 : 0; } console.log('quick 80-70', q);
+let ko = 0, pens = 0; for (let i = 0; i < 200; i++) { const m = new Match({ home: mk(70, 'A'), away: mk(70, 'B'), neutral: true, ko: true }); m.run(); if (m.winner() < 0) throw Error('pas de vainqueur'); if (m.half > 2) ko++; if (m.penScore) pens++; } console.log('prolongations', ko, 'tab', pens);
