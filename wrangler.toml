@@ -1,0 +1,6 @@
+# Hébergement facultatif : l'application est un simple dossier de fichiers, sans serveur.
+name = "conso-linky"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"

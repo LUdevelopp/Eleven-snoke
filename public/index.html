@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Conso Linky</title>
+<meta name="claude:search" content="Application de suivi de la consommation d'électricité d'un compteur Linky : on importe un fichier de consommation ou on saisit un relevé, et on voit la courbe par demi-heure, les totaux par semaine, mois et année, le coût et les habitudes. Écran jaune-vert, graphiques en barres. Suivi énergie, facture, kWh.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Ta consommation d'électricité, au plus près du compteur.">
+<meta name="theme-color" content="#dfe94b" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#262a0d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Conso Linky">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/180.png">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="ecran" tabindex="-1"></main>
+<nav id="onglets" aria-label="Écrans"></nav>
+<dialog id="feuille"></dialog>
+<p id="message" role="status"></p>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
