@@ -42,7 +42,7 @@ export function step() {
       C.daily(); M.dailyMarket(); if (t.w === 1) { const s = g.mySquad().map(p => p.ovr).sort((a, b) => b - a).slice(0, 11); g.me().r = +(avg(s) - 1.3).toFixed(1); }
       if ((t.m === 1 && t.d === 6) || (t.m === 5 && t.d === 2)) { const e = g.mySquad().filter(p => p.end <= G.season + 1); if (e.length) C.mail('pencil', 'Contrats à prolonger', `${e.length} joueur${e.length > 1 ? 's' : ''} en fin de contrat cet été.`, { go: 'contrats' }); }
       if (C.my().conf <= 3 && G.dif > 0 && !G.sack && C.my().rec.w + C.my().rec.d + C.my().rec.l > 9) { G.sack = 1; return { k: 'sacked' }; }
-      if (!G.nt && !G.ntO && t.d === 20 && [8, 9].includes(t.m) && G.mgr.rep > 45) { const c = NATIONS.filter(n => Math.abs(n.r - (56 + G.mgr.rep * .32)) < 4); if (c.length) { G.ntO = 1; const n = pick(c); C.mail('flag', 'Une sélection vous appelle', `${n.name} cherche son sélectionneur. Le poste se cumule avec votre club.`, { nt: n.code }); } }
+      if (!G.nt && !G.ntO && t.d === 20 && t.m === 8 && G.mgr.rep > 45) { const c = NATIONS.filter(n => Math.abs(n.r - (56 + G.mgr.rep * .32)) < 4); if (c.length) { G.ntO = 1; const n = pick(c); C.mail('flag', 'Une sélection vous appelle', `${n.name} cherche son sélectionneur. Le poste se cumule avec votre club.`, { nt: n.code }); } }
     } else for (const id of g.natPool(G.nt.code).ids) { const p = g.P(id); p.con = Math.min(100, p.con + 9); if (p.inj) p.inj--; }
   }
   const f = g.userMatchOn(G.day); if (f) return { k: 'match', f, setup: () => setup(f) };
