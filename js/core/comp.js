@@ -33,7 +33,7 @@ export function matchesOn(c, d) {
 }
 export function refInfo(f) {
   if (f.s.k === 'rr') { const R = f.s.rd[f.r], m = R.m[f.i]; return { h: m[0], a: m[1], d: R.d, neutral: !!f.c.nt, ko: false, agg: null, label: f.s.gr.length > 1 ? 'Groupe ' + String.fromCharCode(65 + (m[4]?.g || 0)) + ' · J' + (R.r + 1) : (f.c.lbl || 'Journée') + ' ' + (R.r + 1), s: m[2] == null ? null : [m[2], m[3]], x: m[4] }; }
-  const R = f.s.ro[f.r], t = R.m[f.i], sw = f.leg === 1; const last = f.leg === R.legs - 1; return { h: sw ? t.a : t.h, a: sw ? t.h : t.a, d: R.d[f.leg], neutral: R.nt, ko: last, agg: last && R.legs === 2 ? [t.s[0][1], t.s[0][0]] : null, label: R.n + (R.legs === 2 ? (f.leg ? ' · retour' : ' · aller') : ''), s: t.s?.[f.leg] ? (sw ? t.s[f.leg] : t.s[f.leg]) : null, x: t };
+  const R = f.s.ro[f.r], t = R.m[f.i], sw = f.leg === 1; const last = f.leg === R.legs - 1; return { h: sw ? t.a : t.h, a: sw ? t.h : t.a, d: R.d[f.leg], neutral: R.nt, ko: last, agg: last && R.legs === 2 && t.s?.[0] ? [t.s[0][1], t.s[0][0]] : null, label: R.n + (R.legs === 2 ? (f.leg ? ' · retour' : ' · aller') : ''), s: t.s?.[f.leg] ? (sw ? t.s[f.leg] : t.s[f.leg]) : null, x: t };
 }
 // Enregistre un résultat ; res = {s:[d,e], pens, et, w}
 export function record(f, res) {

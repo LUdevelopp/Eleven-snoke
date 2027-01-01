@@ -39,7 +39,7 @@ export class Match {
       r.e = r.p.a.map(v => v * k + home + t.boost + f.all + lead + (big && r.p.t === 'big' ? 3 : 0)); if (r.inj) r.e = r.e.map(v => v * .75);
     }
   }
-  fxm(t) { const mt = t.tac.ment - 2, m = { all: 0, att: mt * .5, def: (t.tac.tackle - 1) * 1.6 - mt * 3.6 + (t.tac.press - 1) * -1.2 + (t.tac.line - 1) * -3, calm: 0, slow: 0, drain: 0 }; for (const f of t.fx) if (f.u > this.t) { if (f.k === 'go') m.all += 2; if (f.k === 'up') { m.att += 4.5; m.def -= 4; } if (f.k === 'press') { m.def += 4; m.drain += .5; } if (f.k === 'hold') { m.def += 2; m.att -= 3; m.slow = 1; } if (f.k === 'calm') m.calm = 1; } return m; }
+  fxm(t) { const mt = t.tac.ment - 2, m = { all: 0, att: mt * .5, def: (t.tac.tackle - 1) * 1.6 - mt * 3.6 + (t.tac.press - 1) * -1.2 + (t.tac.line - 1) * -6.5, calm: 0, slow: 0, drain: 0 }; for (const f of t.fx) if (f.u > this.t) { if (f.k === 'go') m.all += 2; if (f.k === 'up') { m.att += 4.5; m.def -= 4; } if (f.k === 'press') { m.def += 4; m.drain += .5; } if (f.k === 'hold') { m.def += 2; m.att -= 3; m.slow = 1; } if (f.k === 'calm') m.calm = 1; } return m; }
   order(ti, k) { const t = this.T[ti]; if ((t.cd[k] || 0) > this.t) return false; t.fx.push({ k, u: this.t + ORDERS[k].d }); t.cd[k] = this.t + 900; this.eff(t); return true; }
   dir(ti) { return ti === 0 ? 1 : -1; }
   pos(ti, si, inP) { const t = this.T[ti]; return shapePos(this.dir(ti), t.tac.slots[si], this.x, this.y, inP ?? ti === this.poss, t.tac, this.lim); }
@@ -129,7 +129,7 @@ export class Match {
     if (sub === 'thru') { x1 = d * clamp(Math.max(d * x1, u + 8) + rf(7, 15), -40, 44); y1 *= .82; } else { x1 += rf(-2, 3) * d; y1 += rf(-2, 2); }
     y1 = clamp(y1, -32.5, 32.5); const dd = Math.hypot(x1 - this.x, y1 - this.y); this.lim = null; const [nd, nr] = this.near(oi, x1, y1);
     const q = (r.e[PAS] * .7 + r.e[CRE] * .3), dq = (nr.e[PLA] * .6 + nr.e[MAR] * .4) + fd.def; const wet = this.weather === 'rain' || this.weather === 'snow' ? .015 : 0;
-    let p = sub === 'short' ? .955 - dd * .003 - prs * .1 : sub === 'long' ? .64 - dd * .002 - prs * .08 : .56 - prs * .08 + (O.tac.line === 2 ? .05 : O.tac.line === 0 ? -.07 : 0) - (O.tac.trap ? .05 : 0); p += (q - dq) * (sub === 'short' ? .0037 : .0057) - clamp(5 - nd, 0, 5) * .014 + (r.p.t === 'las' ? .04 : 0) - (O.tac.press - 1) * .012 - wet + (this.ctr > 0 ? (T.tac.counter ? .075 : .045) + (O.tac.ment - 2) * .012 : T.tac.counter ? -.006 : 0) + (O.tac.mark ? -.012 : 0);
+    let p = sub === 'short' ? .955 - dd * .003 - prs * .1 : sub === 'long' ? .64 - dd * .002 - prs * .08 : .56 - prs * .08 + (O.tac.line === 2 ? .13 : O.tac.line === 0 ? -.07 : 0) - (O.tac.trap ? .045 : 0); p += (q - dq) * (sub === 'short' ? .0037 : .0057) - clamp(5 - nd, 0, 5) * .014 + (r.p.t === 'las' ? .04 : 0) - (O.tac.press - 1) * .012 - wet + (this.ctr > 0 ? (T.tac.counter ? .075 : .045) + (O.tac.ment - 2) * .012 : T.tac.counter ? -.006 : 0) + (O.tac.mark ? -.012 : 0);
     if (u > 20 && sub === 'short') p -= .02; p = clamp(p, .12, .97); const ok = chance(p); T.st.pa++; r.ps++;
     // Hors-jeu
     if (sub === 'thru' && ok && chance(O.tac.trap ? .24 : .12)) { T.st.of++; yield { k: 'pass', t: ti, a: r.si, b: m.si, bt: ti, x1, y1, hi: .15, ok: true, sub, dur: 1.4, off: 1 }; this.ev('off', ti, m); this.x = x1; this.y = y1; yield* this.restart(oi, 'fk', x1, y1); return; }

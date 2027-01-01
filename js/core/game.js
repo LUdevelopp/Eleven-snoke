@@ -50,7 +50,7 @@ export function startSeason(prev) {
   for (const l of LEAGUES) { const t = l._ids && !prev ? l._ids : G.lt[l.id]; const R = (t.length - 1) * (sh ? 1 : 2); const ds = leagueDays(R + (t.length % 2 ? 2 : 0), y); G.comps[l.id] = { id: l.id, ty: 'league', n: l.name, nat: l.code, sg: [K.mkRR([t], r => ds[r], { dbl: !sh })], st: 0 }; for (const i of t) G.clubs[i].f = []; }
   G.lt = Object.fromEntries(LEAGUES.map(l => [l.id, G.comps[l.id].sg[0].gr[0].t.slice()]));
   const nats = [...new Set(LEAGUES.map(l => l.code))]; const W = i => s + 7 * i + 4;
-  for (const n of nats) { const ids = LEAGUES.filter(l => l.code === n).flatMap(l => G.lt[l.id]); const br = K.cupBracket(ids, rate); const rr = Math.log2(br.length) + 1; const ds = CUPW.slice(7 - rr).map(i => [W(i)]); const c = G.comps['CUP_' + n] = { id: 'CUP_' + n, ty: 'cup', n: 'Coupe · ' + NAT[n].name, nat: n, sg: [K.mkKO(br, ds, { neutral: false })], st: 0 }; K.progress(c); }
+  for (const n of nats) { const ids = LEAGUES.filter(l => l.code === n).flatMap(l => G.lt[l.id]); const br = K.cupBracket(ids, rate); const rr = Math.log2(br.length) + 1; const ds = CUPW.slice(7 - rr).map(i => [W(i)]); const c = G.comps['CUP_' + n] = { id: 'CUP_' + n, ty: 'cup', n: 'Coupe ' + ofNat(n), nat: n, sg: [K.mkKO(br, ds, { neutral: false })], st: 0 }; K.progress(c); }
   // Qualifiés continentaux
   const pos = lid => prev ? prev.rank[lid] : LEAGUES.find(l => l.id === lid)._ids.slice().sort((a, b) => rate(b) - rate(a) + gauss(0, 1.5)); const C = [[], [], []]; for (const [lid, sl] of Object.entries(EURO_SLOTS)) { const o = pos(lid); let k = 0; sl.forEach((n, q) => { for (let i = 0; i < n; i++) C[q].push(o[k++]); }); } const ex = G.exE.slice().sort((a, b) => rate(b) - rate(a)); let xi = 0; for (let q = 0; q < 3; q++) while (C[q].length < 36) { const v = xi < ex.length ? ex[xi++] : null; if (v == null) { const all = Object.keys(EURO_SLOTS).flatMap(l => pos(l).slice(sum3(EURO_SLOTS[l]))).filter(i => !C.flat().includes(i)); C[q].push(all.sort((a, b) => rate(b) - rate(a))[0]); } else C[q].push(v); }
   const kd = [...EUK.map(p => p.map(W)), [s + 7 * 41]]; ['Or', 'Argent', 'Bronze'].forEach((nm, q) => { const o = C[q].slice().sort((a, b) => rate(b) - rate(a)); const t = []; for (let i = 0; i < 9; i++) for (let p = 0; p < 4; p++) t.push(o[p * 9 + i]); G.comps['EU' + (q + 1)] = { id: 'EU' + (q + 1), ty: 'euro', n: 'Coupe d\'Europe ' + nm, tier: q, sg: [K.mkRR([t], r => W(EUW[r]) - (q ? (q === 1 ? -1 : -1) : 0), { rounds: 8 })], st: 0, next: 'euro', kd: kd.map(a => a.map((d, i) => a.length === 1 ? d - (q === 1 ? 3 : q === 2 ? 4 : 0) : d + (q ? 1 : 0))) }; });
@@ -59,7 +59,7 @@ export function startSeason(prev) {
   cont('AFR', 'Coupe d\'Afrique des clubs', [...pos('MAR1').slice(0, 4), ...pos('ALG1').slice(0, 4), ...exw(['AF']).slice(0, 8)], 4, 8);
   cont('ASI', 'Coupe d\'Asie des clubs', [...pos('KSA1').slice(0, 5), ...pos('JPN1').slice(0, 4), ...exw(['AS', 'OC']).slice(0, 7)], 4, 8);
   // Supercoupes
-  if (prev) for (const n of nats) { const a = prev.champ[TIERS[n]?.[0] || LEAGUES.find(l => l.code === n).id], cw = prev.cup[n]; const b = cw === a ? prev.rank[TIERS[n]?.[0] || LEAGUES.find(l => l.code === n).id][1] : cw; G.comps['SUP_' + n] = { id: 'SUP_' + n, ty: 'super', n: 'Supercoupe · ' + NAT[n].name, nat: n, sg: [K.mkKO([[a, b]], [[s - 7]])], st: 0 }; }
+  if (prev) for (const n of nats) { const a = prev.champ[TIERS[n]?.[0] || LEAGUES.find(l => l.code === n).id], cw = prev.cup[n]; const b = cw === a ? prev.rank[TIERS[n]?.[0] || LEAGUES.find(l => l.code === n).id][1] : cw; G.comps['SUP_' + n] = { id: 'SUP_' + n, ty: 'super', n: 'Supercoupe ' + ofNat(n), nat: n, sg: [K.mkKO([[a, b]], [[s - 7]])], st: 0 }; }
   if (G.nt) mkQual(); if (G.club != null) mkFriendlies(); G.sum = false; _load = null;
 }
 const sum3 = a => a[0] + a[1] + a[2];
@@ -67,6 +67,8 @@ function mkFriendlies() { const c = me(), s = S0(G.season); const pool = Object.
 export function addFriendly(op, day, home = true) { const c = me(); G.comps.AMI ||= { id: 'AMI', ty: 'friendly', n: 'Match amical', lbl: 'Amical', sg: [{ k: 'rr', gr: [{ t: [c.id], tb: {} }], rd: [] }], st: 0 }; const A = G.comps.AMI; A.done = false; A.sg[0].rd.push({ d: day, r: A.sg[0].rd.length, m: [home ? [c.id, op, null, null] : [op, c.id, null, null]] }); A.sg[0].rd.sort((a, b) => a.d - b.d); }
 
 /* ---------- Sélections ---------- */
+/* « de France », « du Brésil », « des Pays-Bas » */
+export const ofNat = c => { const n = NAT[c].name; return ['pt', 'br', 'mx', 'ma', 'jp'].includes(c) ? 'du ' + n : ['nl', 'us'].includes(c) ? 'des ' + n : /^[AEIOUÉ]/.test(n) ? "d'" + n : 'de ' + n; };
 export const TOURS = {
   WC: { n: 'Coupe du Monde', g: 12, ko: 32, conf: { EU: 16, AF: 10, AS: 9, SA: 6, NA: 6, OC: 1 } },
   EURO: { n: 'Championnat d\'Europe', g: 6, ko: 16, conf: { EU: 24 } },

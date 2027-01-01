@@ -1,0 +1,11 @@
+{
+  "name": "snoke-fc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Jeu de manager de football avec matchs en 3D",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node tests/engine.mjs 60 && node tests/season.mjs && node tests/career.mjs && node tests/director.mjs 2"
+  }
+}
