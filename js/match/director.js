@@ -3,7 +3,7 @@ import { shapePos, HX, HY } from '../core/engine.js'; import { clamp, rf, chance
 const hyp = Math.hypot; const G = 9.81; const near2 = (a, x, y) => hyp(a.x - x, a.y - y);
 export class Director {
   constructor(m, h = {}) {
-    this.m = m; this.h = h; this.it = m.play(); this.q = []; this.look = 5; this.time = 0; this.snap = { t: 0, s: [0, 0], half: 1 }; this.prev = this.snap; this.ct = 0; this.cd = 1.5; this.mode = 'intro'; this.star = null; this.poss = 0; this.cus = new Map(); this.spd = 1; this.fin = false; this.gate = false; this.done = false;
+    this.m = m; this.h = h; this.it = m.play(); this.q = []; this.look = 5; this.time = 0; this.snap = { t: 0, s: [0, 0], half: 1 }; this.prev = this.snap; this.ct = 0; this.cd = 1.5; this.mode = 'intro'; this.star = null; this.shown = [0, 0]; this.poss = 0; this.cus = new Map(); this.spd = 1; this.fin = false; this.gate = false; this.done = false;
     this.A = [0, 1].map(ti => m.T[ti].xi.map((r, si) => this.mk(ti, si, r))); this.R = [this.mk(2, 0), this.mk(2, 1), this.mk(2, 2)]; this.all = [...this.A[0], ...this.A[1], ...this.R]; this.b = { x: 0, y: 0, z: .11, vx: 0, vy: 0, vz: 0, own: null, fly: null, held: false, on: true }; this.kickPos(0, true); this.scr = this.main();
   }
   mk(ti, si, r = null) { return { ti, si, r, x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, vm: 5, h: 0, an: null, id: rnd() * 100, on: ti === 2 || !!r, stun: 0, fc: null, hold: false, cr: 0 }; }
@@ -23,10 +23,11 @@ export class Director {
   out(ti) { return this.A[ti].filter(p => p.on); } keeper(ti) { return this.A[ti].find(p => p.on && p.r.sp === 'GB') || this.out(ti)[0]; }
   kickPos(ti, snap) { this.cus.clear(); for (const t of [0, 1]) { const d = this.dir(t), tac = this.m.T[t].tac; this.A[t].forEach((p, si) => { const s = tac.slots[si]; let u = -50 + s.x * 52, y = (s.y - .5) * 58; if (s.p === 'GB') { u = -49; y = 0; } u = Math.min(u, -1.2); if (t !== ti && hyp(u, y) < 10.2) u = -Math.sqrt(Math.max(1, 106 - y * y)); this.place(p, d * u, y, snap); }); } this.place(this.R[0], -5, 9, snap); this.place(this.R[1], 14, 35.2, snap); this.place(this.R[2], -14, -35.2, snap); }
   ball0(x, y, z = .11) { Object.assign(this.b, { x, y, z, vx: 0, vy: 0, vz: 0, own: null, fly: null, held: false }); }
-  *k_start() { this.mode = 'intro'; yield* this.until(() => this.introDone, 30); this.mode = 'play'; }
+  lineup() { this.cus.clear(); for (const t of [0, 1]) this.A[t].filter(p => p.on).sort((a, b) => (b.r.sp === 'GB') - (a.r.sp === 'GB')).forEach((p, i) => { this.place(p, (t ? 1 : -1) * (2.4 + i * 1.02), 15, true); p.fc = [p.x, 99]; p.h = 0; }); this.R.forEach((p, i) => { this.place(p, (i - 1) * 1.05, 15.1, true); p.fc = [p.x, 99]; p.h = 0; }); }
+  *k_start() { this.mode = 'intro'; if (!this.introDone) this.lineup(); yield* this.until(() => this.introDone, 30); }
   *k_setup(a) {
     const p = this.A[a.t][a.a], d = this.dir(a.t), o = 1 - a.t; this.poss = a.t; this.star = p; if (!p.on) return;
-    if (a.ph === 'kick') { yield* this.cut(() => { this.kickPos(a.t, true); this.ball0(0, 0); this.place(p, -d * .7, .15, true); const q = this.A[a.t].filter(x => x !== p && x.on && GROUP[x.r.sp] !== 'G').sort((x, y) => near2(x, 0, 0) - near2(y, 0, 0))[0]; if (q) this.place(q, -d * 4.5, 5, true); }); this.mode = 'play'; yield* this.wait(1); this.ev('whistle', 1); yield* this.wait(.35); return; }
+    if (a.ph === 'kick') { yield* this.cut(() => { for (const x of this.all) x.fc = null; this.mode = 'play'; this.kickPos(a.t, true); this.ball0(0, 0); this.place(p, -d * .7, .15, true); const q = this.A[a.t].filter(x => x !== p && x.on && GROUP[x.r.sp] !== 'G').sort((x, y) => near2(x, 0, 0) - near2(y, 0, 0))[0]; if (q) this.place(q, -d * 4.5, 5, true); }); this.mode = 'play'; yield* this.wait(1); this.ev('whistle', 1); yield* this.wait(.35); return; }
     if (a.ph === 'throw') { yield* this.wait(.35); this.ball0(a.x, a.y, .11); this.place(p, a.x, a.y + Math.sign(a.y) * .35); yield* this.until(() => near2(p, a.x, a.y) < .8, 2.6); p.x = a.x; p.y = a.y + Math.sign(a.y) * .3; p.vx = p.vy = 0; this.b.own = p; this.b.held = p.thr = true; p.hold = true; p.fc = [a.x - d * 4, 0]; yield* this.wait(.45); return; }
     if (a.ph === 'gk') { this.b.on = false; this.b.own = null; yield* this.wait(.5); this.b.on = true; this.ball0(a.x, a.y); this.place(p, a.x - d * 2.6, a.y); yield* this.until(() => near2(p, a.x - d * 2.6, a.y) < .5, 2); this.cus.set(p, [a.x - d * .3, a.y]); p.sprint = 1; yield* this.wait(.45); p.sprint = 0; return; }
     if (a.ph === 'corner') {
@@ -38,7 +39,7 @@ export class Director {
     }
     if (a.ph === 'pen' || a.ph === 'so') { const so = a.ph === 'so', D = so ? 1 : d; this.mode = 'pen'; yield* this.cut(() => { this.ball0(a.x, 0); this.cus.clear(); this.place(p, a.x - D * 3.2, 1.3, true); const gk = this.keeper(o); this.place(gk, D * 52.2, 0, true); gk.cr = .8; let i = 0; for (const x of this.all) if (x.on && x.ti < 2 && x !== p && x !== gk) { if (so) this.place(x, x.ti ? 3 : -3, (x.si - 5) * 1.3 + (x.ti ? 9 : -9), true); else { const k = i++; this.place(x, D * (33.5 - (k % 2) * 2.4), -17 + k * 1.85, true); } } this.place(this.R[0], a.x + D * 2, -9, true); if (so) this.place(this.R[1], 52.5, 9, true); }); yield* this.wait(1); return; }
   }
-  *cut(f) { if (this.quiet) { f(); return; } this.ev('wipe'); yield* this.wait(.27 * Math.max(1, this.spd)); f(); this.ev('cutcam'); yield* this.wait(.18 * Math.max(1, this.spd)); }
+  *cut(f) { if (this.quiet) { f(); this.ev('cutcam'); return; } this.ev('wipe'); yield* this.wait(.27 * Math.max(1, this.spd)); f(); this.ev('cutcam'); yield* this.wait(.18 * Math.max(1, this.spd)); }
 
   /* ---------- Ballon ---------- */
   fly(x1, y1, z1, h, d, o = {}) { const b = this.b; b.own = null; b.held = false; b.fly = { x0: b.x, y0: b.y, z0: b.z, x1, y1, z1, h, d, t: 0, cv: o.cv || 0, gr: h < .3 && !o.st, free: o.free }; }
@@ -82,7 +83,7 @@ export class Director {
   }
   sched(t, f) { (this.sc ||= []).push([this.time + t, f]); }
   *k_goal(a) {
-    const p = this.A[a.t][a.a], d = this.dir(a.t); this.setp = 0; this.cus.clear(); this.mode = 'goal'; this.star = p; this.ev('goal', a); const cy = (p.y || 1) > 0 ? 1 : -1; const st = pick(['plane', 'slide', 'cheer', 'fist', 'plane', 'slide']); const tx = d * 47, ty = cy * 29.5; this.cus.set(p, [tx, ty]); p.sprint = .85; const run = st === 'plane' ? 'plane' : 'fist'; this.play(p, run); const M = this.out(a.t).filter(x => x !== p && x.r.sp !== 'GB').sort((x, y) => near2(x, p.x, p.y) - near2(y, p.x, p.y)); M.forEach((x, i) => { const an = i / M.length * 6.28; if (i < 6) { this.cus.set(x, [tx - d * (1.6 + (i % 3) * .9), ty - cy * (1.2 + (i % 2) * 1.4) + Math.sin(an) * .8]); x.sprint = .75; } this.sched(rf(.1, .6), () => this.play(x, i < 6 ? pick(['cheer', 'fist', 'plane']) : 'fist')); }); for (const x of this.out(1 - a.t)) { x.stun = 6; if (chance(.4)) this.sched(rf(.3, 1), () => this.play(x, 'sad')); }
+    const p = this.A[a.t][a.a], d = this.dir(a.t); this.setp = 0; this.cus.clear(); this.mode = 'goal'; this.star = p; this.shown = [...this.snap.s]; this.ev('goal', a); const cy = (p.y || 1) > 0 ? 1 : -1; const st = pick(['plane', 'slide', 'cheer', 'fist', 'plane', 'slide']); const tx = d * 47, ty = cy * 29.5; this.cus.set(p, [tx, ty]); p.sprint = .85; const run = st === 'plane' ? 'plane' : 'fist'; this.play(p, run); const M = this.out(a.t).filter(x => x !== p && x.r.sp !== 'GB').sort((x, y) => near2(x, p.x, p.y) - near2(y, p.x, p.y)); M.forEach((x, i) => { const an = i / M.length * 6.28; if (i < 6) { this.cus.set(x, [tx - d * (1.6 + (i % 3) * .9), ty - cy * (1.2 + (i % 2) * 1.4) + Math.sin(an) * .8]); x.sprint = .75; } this.sched(rf(.1, .6), () => this.play(x, i < 6 ? pick(['cheer', 'fist', 'plane']) : 'fist')); }); for (const x of this.out(1 - a.t)) { x.stun = 6; if (chance(.4)) this.sched(rf(.3, 1), () => this.play(x, 'sad')); }
     yield* this.until(() => near2(p, tx, ty) < 5, 3.2); if (st === 'slide') { this.play(p, 'slide'); p.slide = 1; } else this.play(p, st === 'fist' ? 'cheer' : 'cheer'); yield* this.wait(2.1); p.slide = 0; if (!this.quiet && this.h.replay) { this.rep = true; this.h.replay(a); yield* this.until(() => !this.rep, 30); } for (const x of this.all) { x.stun = 0; x.sprint = 0; } this.inNet = 0; this.mode = 'play'; this.cus.clear();
   }
   *k_foul(a) { const f = this.A[a.t][a.a], v = this.A[1 - a.t][a.v]; if (v?.on) { yield* this.get(v, .7); } if (f?.on && v?.on) { if (near2(f, v.x, v.y) > 2.4) { const k = 2 / near2(f, v.x, v.y); f.sprint = 1; f.run = [v.x, v.y]; yield* this.until(() => near2(f, v.x, v.y) < 1.7, .9); f.run = null; f.sprint = 0; } f.fc = [v.x, v.y]; this.play(f, 'tackle', { side: 1 }); yield* this.wait(.16); this.play(v, 'fall', { d: 2 }); v.stun = 1.8; f.stun = 1.2; } this.b.own = null; this.b.vx = this.b.vy = 1.4; this.ev('whistle', 1); this.ev('foul', a); const R = this.R[0]; this.cus.set(R, [a.x - this.dir(a.t) * 2.6, a.y + 2.4]); R.sprint = 1; yield* this.wait(1.05); this.sched(.2, () => this.play(R, 'point')); if (f) f.fc = null; this.star = f; yield* this.wait(.4); }
@@ -95,6 +96,9 @@ export class Director {
   *k_so() { this.ev('so'); yield* this.wait(1.6); }
   *k_ask(a) { this.ans = undefined; this.ev('ask', a, r => { this.ans = r || null; }); yield* this.until(() => this.ans !== undefined, 1e9); const r = this.ans; this.open(r || undefined); }
   *k_sores(a) { const p = this.A[a.t].find(x => x.r === a.r); if (p) this.play(p, a.ok ? pick(['fist', 'cheer']) : 'sad'); const g = this.keeper(1 - a.t); if (!a.ok) this.play(g, 'cheer'); this.ev('sores', a); yield* this.wait(1.5); this.inNet = 0; }
+
+  // Termine le match sans l'afficher
+  finish() { let r = this.it.next(); while (!r.done) r = this.it.next(); this.q = []; this.fin = this.done = true; }
 
   /* ---------- Une image ---------- */
   update(dt) {
