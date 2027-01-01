@@ -7,7 +7,7 @@ export const view = (n, f, after) => { V[n] = f; if (after) post[n] = after; };
 export function go(v, a = {}, keep) { if (ui.v !== v) ui.tmp = {}; ui.v = v; ui.a = a; render(); if (!keep) $('#main') && ($('#main').scrollTop = 0); }
 export let shell = () => ''; export const setShell = f => { shell = f; };
 export function render() { if (!g.G) return; closeAll(); draw(); }
-export function draw() { if (!g.G) return; const m = $('#main'); shell(); if (m) { const y = m.scrollTop; m.innerHTML = V[ui.v] ? V[ui.v](ui.a) : ''; m.scrollTop = y; post[ui.v]?.(ui.a); } flushToasts(); }
+export function draw() { if (!g.G) return; const m = $('#main'); shell(); if (m) { const y = m.scrollTop; m.innerHTML = V[ui.v] ? V[ui.v](ui.a) : ''; m.scrollTop = y; const t = $('.tabs .on', m); if (t) { const b = t.parentNode; b.scrollLeft = t.offsetLeft - (b.clientWidth - t.offsetWidth) / 2; } post[ui.v]?.(ui.a); } flushToasts(); }
 export function flushToasts() { const G = g.G; if (G?.toast?.length) { for (const t of G.toast) toast(t[1] + (t[2] ? ' · ' + t[2] : ''), t[0]); if (G.toast.some(t => t[0] === 'award')) sfx('ach'); G.toast = []; } }
 document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el || el.disabled) return; const [n, ...r] = el.dataset.a.split(':'); if (!A[n]) return console.warn('action inconnue', n); if (!el.dataset.q) sfx(el.classList.contains('p') ? 'ok' : 'tap'); buzz(8); A[n](r.join(':'), el, e); });
 document.addEventListener('input', e => { const el = e.target.closest('[data-i]'); if (!el) return; const [n, ...r] = el.dataset.i.split(':'); A[n]?.(r.join(':'), el, e); });

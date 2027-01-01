@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SNOKE FC</title>
+<meta name="description" content="Prenez un club, menez-le au sommet : vrais championnats, Coupe du Monde, marché des transferts et matchs en 3D.">
+<meta name="theme-color" content="#0d0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SNOKE FC">
+<meta property="og:title" content="SNOKE FC"><meta property="og:description" content="Le jeu d'entraîneur avec vrais championnats, Coupe du Monde et matchs en 3D."><meta property="og:image" content="assets/icons/og.png"><meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/192.png"><link rel="apple-touch-icon" href="assets/icons/180.png">
+<link rel="preload" href="assets/fonts/bsd.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/sofia.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="vendor/three.js">
+</head>
+<body>
+<div id="boot" style="position:fixed;inset:0;z-index:99;background:#0d0f12;color:#f4f1ea;display:grid;place-items:center;font:900 64px/.8 BSD,Impact,sans-serif;text-transform:uppercase"><div>Snoke <span style="color:#ff6a1a">FC</span></div></div>
+<div id="app"><header id="top"></header><main id="main"></main><nav id="nav" aria-label="Menu principal"></nav></div>
+<div id="layers"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<noscript>Ce jeu a besoin de JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

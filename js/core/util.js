@@ -48,3 +48,6 @@ export const inkOn = h => lum(h) > .32 ? '#101216' : '#ffffff';
 export const cdist = (a, b) => { const x = hex2(a), y = hex2(b); return Math.hypot((x[0] - y[0]) * .6, (x[1] - y[1]), (x[2] - y[2]) * .5); };
 // Teinte lisible sur fond sombre
 export const vivid = h => { let c = h, i = 0; while (lum(c) < .13 && i++ < 12) c = mix(c, '#ffffff', .12); return c; };
+
+/* Élision devant un nom propre : « de Angers » devient « d'Angers ». */
+export const elide = t => t.replace(/(^|[^\p{L}])([Dd])e (?=[AEIOUYÉÈÊÎÂÔ]\p{Ll})/gu, "$1$2'").replace(/(^|[^\p{L}])de Le (?=\p{Lu})/gu, '$1du ').replace(/(^|[^\p{L}])à Le (?=\p{Lu})/gu, '$1au ');

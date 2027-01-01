@@ -1,5 +1,5 @@
 // Vie du club : finances, stade, entraînement, staff, jeunes, sponsors, objectifs, messagerie
-import { D, ymd, clamp, rnd, rf, ri, pick, chance, shuffle, by, gauss, money, nice, sum, avg, wpick, uid, fdate } from './util.js';
+import { D, ymd, clamp, rnd, rf, ri, pick, chance, shuffle, by, gauss, money, nice, sum, avg, wpick, uid, fdate, elide } from './util.js';
 import { TV, NAT, TIERS, LEAGUES } from './world.js';
 import * as g from './game.js';
 import { makePlayer, wageFor, refresh, bump, value, pname, fname, GROUP, POS, ATT, TRAITS, makeLook, makeName, attWeights, numberSquad, natFor } from './players.js';
@@ -49,7 +49,7 @@ export function loanTake(v) { const m = my(); if (m.loans.length >= 2) return fa
 export const loanMax = () => nice(clamp(g.me().r ** 4 / 9, 5e5, 9e6) * scale() * 2);
 
 /* ---------- Messagerie, objectifs, succès ---------- */
-export function mail(i, t, b, o = {}) { const G = g.G; const box = G.inbox ||= []; box.unshift({ id: uid('m'), d: G.day, i, t, b, r: 0, ...o }); if (box.length > 70) box.length = 70; }
+export function mail(i, t, b, o = {}) { const G = g.G; const box = G.inbox ||= []; box.unshift({ id: uid('m'), d: G.day, i, t: elide(t), b: elide(b || ''), r: 0, ...o }); if (box.length > 70) box.length = 70; }
 export const ACH = {
   win1: ['Première victoire', 'Gagnez un match officiel', 'medal', 3], win50: ['Cinquante victoires', 'Gagnez 50 matchs', 'medal', 10], win200: ['Bicentenaire', 'Gagnez 200 matchs', 'medal', 30], five: ['La manita', 'Marquez 5 buts ou plus dans un match', 'flame', 5], clean10: ['Verrou', '10 matchs sans encaisser', 'shield', 6], streak: ['Série noire pour les autres', '8 victoires d\'affilée', 'trending-up', 10],
   title: ['Champion', 'Remportez un championnat', 'trophy', 20], promo: ['Ascenseur', 'Obtenez une montée', 'arrow-up', 15], cup: ['Coupe en main', 'Remportez une coupe nationale', 'trophy', 15], euro: ['Nuit étoilée', 'Remportez une Coupe d\'Europe', 'star', 40], treble: ['Triplé', 'Championnat, coupe et Coupe d\'Europe la même saison', 'crown', 80], world: ['Sur le toit du monde', 'Remportez la Coupe du Monde', 'globe', 80],

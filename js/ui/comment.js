@@ -1,7 +1,8 @@
 // Commentaire du match, en français
-import { pick, chance } from '../core/util.js'; import { pname } from '../core/players.js';
+import { pick, chance, elide } from '../core/util.js'; import { pname } from '../core/players.js';
 const n = r => r ? r.p.l : 'le joueur';
-export function line(a, m, ctx) {
+export const line = (a, m, ctx) => elide(line0(a, m, ctx) || '');
+function line0(a, m, ctx) {
   const T = m.T, r = T[a.t]?.xi[a.a] || a.r, N = n(a.r || r), tm = T[a.t]?.n, ot = T[1 - a.t]?.n, by = a.by != null ? n(T[1 - a.t]?.xi[a.by]) : '', gk = n(T[1 - a.t]?.xi[a.gk]); const q = (...l) => pick(l);
   switch (a.k) {
     case 'setup': if (a.ph === 'kick') return ctx.first ? 'C\'est parti !' : q(`${tm} engage.`, 'Le jeu reprend.'); if (a.ph === 'corner') return q(`Corner pour ${tm}. ${N} s'en charge.`, `${N} va frapper le corner.`, `Tout le monde monte sur ce corner de ${tm}.`); if (a.ph === 'fk' && a.wall) return q(`Coup franc bien placé. ${N} prend son élan.`, `Le mur se met en place. ${N} est devant le ballon.`, `${N} fixe le but. C'est dans ses cordes.`); if (a.ph === 'pen') return q(`Penalty pour ${tm} ! ${N} pose le ballon.`, `${N} face au gardien. Le stade retient son souffle.`); if (a.ph === 'so') return q(`Au tour de ${N}.`, `${N} s'avance.`); return ''; case 'pass': if (a.off) return q(`Hors-jeu de ${n(T[a.bt]?.xi[a.b])}.`, 'Le drapeau se lève. Hors-jeu.'); if (a.sub === 'cross' && !a.grab && !a.head) return q(`${N} centre...`, `Le centre de ${N}...`); if (a.grab) return q('Le gardien sort et capte.', 'Sortie autoritaire du gardien.'); if (a.sub === 'thru' && a.ok) return q(`Quelle passe de ${N} !`, `${N} trouve la faille.`, `${N} lance ${n(T[a.bt]?.xi[a.b])} dans le dos de la défense.`); if (!a.ok && a.by != null && chance(.35)) return q(`Passe interceptée par ${by}.`, `${by} a bien lu le jeu.`, `${N} perd le ballon.`); return '';
